@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>강릉 여행 블로그</title>
+<style>
+  :root { --bg:#f6f9fb; --card:#fff; --ink:#1f2d3a; --sub:#5b6b78; --accent:#1c7ca8; --line:#e1e8ee; --warn:#b26a00; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif; background:var(--bg); color:var(--ink); line-height:1.65; }
+  header.top { background:#fff; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:10; }
+  .top-inner { max-width:960px; margin:0 auto; padding:12px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; }
+  .brand { font-weight:700; font-size:1.1rem; color:var(--accent); }
+  .top-actions { display:flex; align-items:center; }
+  .btn-request { background:var(--accent); color:#fff; border:0; border-radius:99px; padding:9px 18px; font:inherit; font-size:.92rem; font-weight:600; cursor:pointer; }
+  .btn-request:hover { background:#16678c; }
+
+  /* 신청 팝업 */
+  .modal-backdrop { position:fixed; inset:0; background:rgba(20,32,44,.55); display:none; align-items:center; justify-content:center; padding:16px; z-index:100; }
+  .modal-backdrop.open { display:flex; }
+  .modal { background:#fff; border-radius:16px; width:100%; max-width:440px; max-height:92vh; overflow:auto; padding:24px; position:relative; box-shadow:0 20px 50px rgba(0,0,0,.25); }
+  .modal h2 { margin:0 0 4px; font-size:1.25rem; }
+  .modal .desc { margin:0 0 16px; color:var(--sub); font-size:.9rem; }
+  .modal .close { position:absolute; top:10px; right:14px; background:none; border:0; font-size:1.6rem; line-height:1; color:var(--sub); cursor:pointer; }
+  .field { margin-bottom:14px; }
+  .field label { display:block; font-size:.88rem; font-weight:600; margin-bottom:4px; }
+  .field input, .field textarea { width:100%; padding:10px 12px; border:1px solid #c9d4dc; border-radius:8px; font:inherit; font-size:.95rem; }
+  .field input:focus, .field textarea:focus { outline:2px solid var(--accent); outline-offset:-1px; border-color:transparent; }
+  .field textarea { min-height:100px; resize:vertical; }
+  .hp { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+  .submit { width:100%; background:var(--accent); color:#fff; border:0; border-radius:8px; padding:12px; font:inherit; font-weight:700; cursor:pointer; }
+  .submit:disabled { opacity:.6; cursor:default; }
+  .form-msg { margin:10px 0 0; font-size:.9rem; min-height:1.3em; }
+  .form-msg.err { color:#c0392b; }
+  .form-msg.ok { color:#1e8449; }
+  .privacy { margin:10px 0 0; font-size:.78rem; color:var(--sub); }
+  .hero { background:linear-gradient(135deg,#1c7ca8,#4fb3c8); color:#fff; }
+  .hero-inner { max-width:960px; margin:0 auto; padding:44px 20px; }
+  .hero h1 { margin:0 0 8px; font-size:2rem; }
+  .hero p { margin:0; opacity:.92; }
+  main { max-width:960px; margin:0 auto; padding:24px 20px 60px; }
+  nav.toc { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 20px; margin-bottom:28px; }
+  nav.toc h2 { margin:0 0 8px; font-size:1rem; }
+  nav.toc ol { margin:0; padding-left:20px; columns:2; column-gap:30px; }
+  nav.toc a { color:var(--accent); text-decoration:none; }
+  .legend { font-size:.88rem; color:var(--sub); margin:0 0 28px; }
+  section { margin-bottom:40px; scroll-margin-top:70px; }
+  section > h2 { font-size:1.4rem; margin:0 0 4px; border-left:5px solid var(--accent); padding-left:10px; }
+  .note { color:var(--sub); font-size:.9rem; margin:0 0 14px; padding-left:15px; }
+  .cards { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px 18px; }
+  .card h3 { margin:0 0 4px; font-size:1.05rem; }
+  .tag { display:inline-block; font-size:.75rem; background:#e6f2f8; color:var(--accent); border-radius:99px; padding:1px 9px; margin-bottom:8px; }
+  .card ul { list-style:none; margin:0; padding:0; font-size:.92rem; }
+  .card li { padding:2px 0; }
+  .card li b { color:var(--sub); font-weight:600; margin-right:4px; }
+  .warn { color:var(--warn); }
+  footer { text-align:center; color:var(--sub); font-size:.85rem; padding:24px; border-top:1px solid var(--line); }
+  @media (max-width:600px) { nav.toc ol { columns:1; } .hero h1 { font-size:1.6rem; } }
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <div class="brand">🌊 강릉 여행 블로그</div>
+    <div class="top-actions">
+      <button type="button" class="btn-request" id="openRequest">다른 지역 신청하기</button>
+    </div>
+  </div>
+</header>
+
+<div class="hero">
+  <div class="hero-inner">
+    <h1>강릉 여행 맛집·명소 정리</h1>
+    <p>2026년 12월 27~28일 강릉 여행을 앞두고 직접 찾아본 정보입니다. (조사일 2026-12-07)</p>
+  </div>
+</div>
+
+<main>
+  <nav class="toc">
+    <h2>목차</h2>
+    <ol>
+      <li><a href="#mulhoe">물회</a></li>
+      <li><a href="#cafe">해변 카페</a></li>
+      <li><a href="#stay">바다 전망 숙소</a></li>
+      <li><a href="#ongsimi">옹심이</a></li>
+      <li><a href="#seolleongtang">설렁탕</a></li>
+      <li><a href="#sundubu">초당순두부</a></li>
+      <li><a href="#sights">오죽헌·경포대</a></li>
+      <li><a href="#market">강릉중앙시장</a></li>
+      <li><a href="#hanok">고택·관아</a></li>
+    </ol>
+  </nav>
+
+  <p class="legend">표시 안내: ✅ 공식 페이지에서 확인 · 🔸 민간 사이트 정보(바뀔 수 있음) · ❓ 확실하지 않음. 방문 전 전화로 한 번 더 확인하세요. 요금은 2인 기준입니다.</p>
+
+  <!-- 01 물회 -->
+  <section id="mulhoe">
+    <h2>1. 물회</h2>
+    <p class="note">물회: 신선한 생선회에 차가운 양념 국물을 부어 먹는 강릉 대표 음식. 27일 점심 후보입니다.</p>
+    <div class="cards">
+      <div class="card"><span class="tag">1순위</span><h3>사천진리물회</h3><ul>
+        <li><b>주소</b>사천면 진리해변길 59-1 🔸</li>
+        <li><b>비용</b>44,000~50,000원 (광어물회 22,000원) 🔸</li>
+        <li><b>시간</b>08:30~20:00 🔸</li>
+        <li><b>휴무</b><span class="warn">❓ 자료마다 다름</span></li>
+        <li><b>전화</b>033-644-0077</li></ul></div>
+      <div class="card"><span class="tag">2순위</span><h3>사천항 주문진 물회</h3><ul>
+        <li><b>주소</b>사천면 진리항구길 49 🔸</li>
+        <li><b>비용</b>40,000~50,000원 (가자미물회 20,000원) 🔸</li>
+        <li><b>시간</b>일요일 08:00~20:00 🔸</li>
+        <li><b>휴무</b><span class="warn">❓ 연중무휴라는 자료가 있음</span></li>
+        <li><b>전화</b>033-644-4866</li></ul></div>
+      <div class="card"><span class="tag">대안</span><h3>사천물회전문</h3><ul>
+        <li><b>주소</b>사천면 진리항구1길 36 🔸</li>
+        <li><b>비용</b>36,000~50,000원 (잡어물회 18,000원) 🔸</li>
+        <li><b>시간</b>10:00~20:00, 마지막 주문 19:20 🔸</li>
+        <li><b>휴무</b>월요일 ❓</li>
+        <li><b>전화</b>033-644-0018</li>
+        <li class="warn">최근 후기가 2019년이라 정보가 오래됐을 수 있음</li></ul></div>
+      <div class="card"><span class="tag">대안</span><h3>진보양푼이물회횟집</h3><ul>
+        <li><b>주소</b>사천면 진리해변길 67 🔸</li>
+        <li><b>비용</b>40,000~74,000원 (기본 20,000원, 스페셜 37,000원) 🔸</li>
+        <li><b>시간</b>일요일 08:00~20:00, 마지막 주문 18:50 🔸</li>
+        <li><b>휴무</b>수요일 🔸</li>
+        <li><b>전화</b>0507-1448-1712</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 02 해변카페 -->
+  <section id="cafe">
+    <h2>2. 해변 카페</h2>
+    <p class="note">바다를 보며 커피 한 잔. 비용은 아메리카노(또는 기본 커피) 1잔씩, 2인 기준입니다.</p>
+    <div class="cards">
+      <div class="card"><h3>보헤미안 박이추 커피 (사천)</h3><ul>
+        <li><b>주소</b>사천면 해안로 1107 🔸</li>
+        <li><b>비용</b>12,000원 (하우스 블랜드 6,000원) 🔸</li>
+        <li><b>시간</b><span class="warn">❓ 09:00~18:00 또는 ~21:00</span></li>
+        <li><b>전화</b>033-642-6688</li>
+        <li class="warn">연곡면에 본점이 따로 있다는 자료가 있어 길 안내 시 주의</li></ul></div>
+      <div class="card"><h3>커피 아메리카 (안목해변)</h3><ul>
+        <li><b>주소</b>창해로14번길 48 🔸</li>
+        <li><b>비용</b>9,600원 (아메리카노 4,800원) 🔸</li>
+        <li><b>시간</b><span class="warn">❓ 자료마다 다름 (06:00~22:00 등)</span></li>
+        <li><b>전화</b>033-653-9876</li></ul></div>
+      <div class="card"><h3>할리스 강릉안목해변점</h3><ul>
+        <li><b>주소</b>창해로14번길 34-1 🔸</li>
+        <li><b>비용</b>9,400원 ❓ (아메리카노 4,700원)</li>
+        <li><b>시간</b>일~목 09:00~22:00, 금·토 09:00~23:00 🔸</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 03 숙소 -->
+  <section id="stay">
+    <h2>3. 바다 전망 숙소</h2>
+    <p class="note warn">12월 27일 실제 요금과 바다 전망 객실의 빈방은 한 곳도 확인하지 못했습니다. 아래 요금은 예약 비교 사이트에 표시된 값이라 날짜·객실이 다를 수 있습니다. (1박 기준)</p>
+    <div class="cards">
+      <div class="card"><span class="tag">A안</span><h3>경포 수 호텔</h3><ul>
+        <li><b>주소</b>창해로 439 🔸</li>
+        <li><b>요금</b>54,120원 ❓</li>
+        <li><b>전망</b><span class="warn">❓ 호수 전망 객실도 있어 객실 지정 필요</span></li></ul></div>
+      <div class="card"><span class="tag">B안</span><h3>호텔 하운드 강릉경포점</h3><ul>
+        <li><b>주소</b>창해로 229 🔸</li>
+        <li><b>요금</b>확인 못 함 ❓ (주말 오션뷰 16만원대라는 과거 후기)</li>
+        <li><b>전망</b>오션뷰·하프오션뷰 객실이 나뉨 🔸</li>
+        <li><b>전화</b>033-640-6900 ❓</li>
+        <li>예전 이름 "아비오호텔"에서 바뀐 것으로 보임 🔸</li></ul></div>
+      <div class="card"><span class="tag">대안</span><h3>호텔 큐브 경포대본점</h3><ul>
+        <li><b>주소</b>창해로 431 🔸</li>
+        <li><b>요금</b>40,911~67,207원 ❓</li>
+        <li><b>전망</b>오션뷰 객실이 있다는 후기 🔸</li>
+        <li><b>전화</b>033-644-1541 ❓</li></ul></div>
+      <div class="card"><span class="tag">대안</span><h3>세인트존스 호텔</h3><ul>
+        <li><b>주소</b>창해로 307 🔸</li>
+        <li><b>요금</b>56,160~77,862원 ❓ (최저가, 바다 전망은 더 비쌀 수 있음)</li>
+        <li><b>전망</b>객실에서 동해가 보인다는 소개 🔸</li></ul></div>
+      <div class="card"><span class="tag">대안</span><h3>스카이베이 호텔 경포</h3><ul>
+        <li><b>주소</b>해안로 476 🔸</li>
+        <li><b>요금</b>78,505~131,960원 ❓</li>
+        <li><b>전망</b><span class="warn">❓ 바다·호수 전망이 모두 있어 객실 지정 필요</span></li></ul></div>
+    </div>
+  </section>
+
+  <!-- 04 옹심이 -->
+  <section id="ongsimi">
+    <h2>4. 옹심이</h2>
+    <p class="note">옹심이: 감자를 갈아 빚은 새알 모양 반죽을 넣은 강원도 음식. 2인이 1그릇씩 먹는 기준입니다.</p>
+    <div class="cards">
+      <div class="card"><span class="tag">A안 · 27일(일) 저녁</span><h3>민속옹심이막국수</h3><ul>
+        <li><b>주소</b>죽헌길44번길 27 🔸</li>
+        <li><b>비용</b>20,000~22,000원 (옹심이칼국수 10,000원) 🔸</li>
+        <li><b>시간</b>화~일 10:00~19:30, 쉬는 시간 15:00~16:30, 마지막 주문 18:30 🔸</li>
+        <li><b>휴무</b>월요일 🔸</li>
+        <li><b>전화</b>033-644-5328</li></ul></div>
+      <div class="card"><span class="tag">B안 · 28일(월) 점심</span><h3>강릉홍가네옹심이</h3><ul>
+        <li><b>주소</b>범일로 629 1층 🔸</li>
+        <li><b>비용</b>20,000~24,000원 (순옹심이 10,000원) 🔸</li>
+        <li><b>시간</b>11:00~21:00, 쉬는 시간 15:00~17:00 🔸</li>
+        <li><b>휴무</b>일요일 🔸</li>
+        <li><b>전화</b>033-641-5353</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 05 설렁탕 -->
+  <section id="seolleongtang">
+    <h2>5. 설렁탕</h2>
+    <p class="note">2인이 1그릇씩 먹는 기준입니다.</p>
+    <div class="cards">
+      <div class="card"><span class="tag">A안 · 28일 아침</span><h3>서지가마솥설렁탕전문점</h3><ul>
+        <li><b>주소</b>난곡길76번길 13-4 ❓</li>
+        <li><b>비용</b>22,000원 ❓ (설렁탕 11,000원)</li>
+        <li><b>시간</b>❓ 08:30~20:00, 쉬는 시간 15:00~17:00</li>
+        <li><b>휴무</b>❓ 목요일</li>
+        <li><b>전화</b>0507-1386-7980</li>
+        <li class="warn">출처 페이지가 열리지 않아 모두 검색 요약만 확인. 전화 확인 필요</li></ul></div>
+      <div class="card"><span class="tag">B안 · 27일 저녁</span><h3>남문동설렁탕 (효자동설렁탕)</h3><ul>
+        <li><b>주소</b>남문길 20-1 🔸</li>
+        <li><b>비용</b>20,000원 (설렁탕 10,000원) 🔸</li>
+        <li><b>시간</b>매일 10:00~20:00 🔸</li>
+        <li><b>전화</b>033-646-8291</li>
+        <li class="warn">❓ 상호가 두 가지로 나옴. 상호가 바뀐 것인지 확인 필요</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 06 초당순두부 -->
+  <section id="sundubu">
+    <h2>6. 초당순두부</h2>
+    <p class="note">28일(월) 점심 후보입니다.</p>
+    <div class="cards">
+      <div class="card"><h3>고향산천초당순두부</h3><ul>
+        <li><b>주소</b>난설헌로219번길 34 1층 🔸</li>
+        <li><b>비용</b>18,000~24,000원 (초당순두부 9,000원, 순두부전골 10,000원, 두부밥상 12,000원) 🔸</li>
+        <li><b>시간</b><span class="warn">❓ 08:00~19:00 (07:30~17:00이라는 자료도 있음)</span></li>
+        <li><b>휴무</b>수요일 🔸 (28일 월요일은 영업일)</li>
+        <li><b>전화</b>033-653-2446</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 07 관광지 -->
+  <section id="sights">
+    <h2>7. 오죽헌·경포대</h2>
+    <p class="note">28일(월) 관광 코스입니다. 두 곳 모두 공식 페이지에서 확인했습니다.</p>
+    <div class="cards">
+      <div class="card"><h3>오죽헌·시립박물관</h3><ul>
+        <li><b>주소</b>율곡로3139번길 24 🔸</li>
+        <li><b>입장료</b>6,000원 (어른 3,000원) ✅</li>
+        <li><b>시간</b>09:00~17:00 입장, 관람은 18:00까지 ✅</li>
+        <li><b>휴관</b>연중무휴 ✅ (1월 1일·설날·추석 당일은 실내 전시실만 휴관)</li>
+        <li><b>주차</b>무료 ✅</li>
+        <li><b>무료 대상</b>만 65세 이상 등 (신분증 지참) ✅</li></ul></div>
+      <div class="card"><h3>경포대</h3><ul>
+        <li><b>주소</b>경포로 365 ✅</li>
+        <li><b>입장료</b>0원 ✅</li>
+        <li><b>시간</b>상시 개방, 연중무휴 ✅</li>
+        <li><b>주차</b>무료 ✅ (주출입구 근처 4면이라 자리가 적을 수 있음)</li>
+        <li><b>전화</b>033-640-5119</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 08 중앙시장 -->
+  <section id="market">
+    <h2>8. 강릉중앙시장</h2>
+    <p class="note">28일(월) 일정입니다. 간식·장보기·주차를 합쳐 2인 약 20,000원 ❓ (어림값)</p>
+    <div class="cards">
+      <div class="card"><h3>시장 기본 정보</h3><ul>
+        <li><b>주소</b>금성로 21 ✅</li>
+        <li><b>시간</b><span class="warn">❓ 09:00~21:00, 점포마다 다름</span></li>
+        <li><b>월요일</b><span class="warn">❓ 점포별 휴무는 확인 못 함</span></li>
+        <li><b>전화</b>033-648-2285 ✅</li></ul></div>
+      <div class="card"><h3>주차</h3><ul>
+        <li><b>제1공영주차장</b>남대천 둔치, 390면, 유료 ✅</li>
+        <li><b>제2공영주차장</b>주차타워, 62면, 유료 ✅</li>
+        <li><b>노상주차장</b>중앙동 제방로, 160면, 무료 ✅</li>
+        <li><b>요금</b><span class="warn">❓ 1시간 무료 후 10분당 200원 또는 300원 (블로그마다 다름)</span></li></ul></div>
+      <div class="card"><h3>먹거리 예: 배니닭강정</h3><ul>
+        <li><b>위치</b>중앙시장 안 (상세 주소 확인 못 함 ❓)</li>
+        <li><b>비용</b>20,000원 (반반 22,000원) 🔸</li>
+        <li><b>시간</b>10:00~19:00, 화요일 휴무 🔸</li></ul></div>
+    </div>
+  </section>
+
+  <!-- 09 고택·관아 -->
+  <section id="hanok">
+    <h2>9. 고택·관아</h2>
+    <p class="note">강릉에는 왕이 살던 궁궐(고궁)이 없어, 옛 양반집과 옛 관청 터를 골랐습니다.</p>
+    <div class="cards">
+      <div class="card"><h3>선교장 (조선시대 양반 가옥)</h3><ul>
+        <li><b>주소</b>운정길 63 ✅</li>
+        <li><b>입장료</b>10,000원 (어른 5,000원) ✅</li>
+        <li><b>시간</b>11~2월 09:00~17:00 ✅</li>
+        <li><b>휴무</b>설날, 추석 ✅</li>
+        <li><b>주차</b>무료 ✅</li>
+        <li><b>전화</b>033-648-5303</li></ul></div>
+      <div class="card"><h3>강릉대도호부 관아 (옛 관청 터)</h3><ul>
+        <li><b>주소</b>임영로131번길 6 ✅</li>
+        <li><b>입장료</b>0원 ✅</li>
+        <li><b>휴무</b>월요일 ✅ <span class="warn">(연중무휴라는 다른 기관 자료도 있음 ❓)</span></li>
+        <li><b>주차</b>주차시설 없음 ✅</li>
+        <li><b>전화</b>033-640-4468</li></ul></div>
+    </div>
+  </section>
+</main>
+
+<footer>강릉 여행 블로그 · 조사일 2026-12-07 · 전화·예약 확인은 하지 않았습니다.</footer>
+
+<!-- 다른 지역 신청 팝업 -->
+<div class="modal-backdrop" id="requestModal" role="dialog" aria-modal="true" aria-labelledby="requestTitle">
+  <div class="modal">
+    <button type="button" class="close" id="closeRequest" aria-label="닫기">&times;</button>
+    <h2 id="requestTitle">다른 지역 글 신청하기</h2>
+    <p class="desc">보고 싶은 여행지를 알려 주세요. 로그인 없이 바로 신청할 수 있어요.</p>
+    <form id="requestForm" novalidate>
+      <div class="field">
+        <label for="f-nickname">닉네임</label>
+        <input id="f-nickname" name="nickname" type="text" maxlength="30" required autocomplete="nickname">
+      </div>
+      <div class="field">
+        <label for="f-email">이메일</label>
+        <input id="f-email" name="email" type="email" maxlength="100" required autocomplete="email" placeholder="you@example.com">
+      </div>
+      <div class="field">
+        <label for="f-region">지역 이름</label>
+        <input id="f-region" name="region" type="text" maxlength="40" required placeholder="예: 속초, 전주, 제주">
+      </div>
+      <div class="field">
+        <label for="f-message">내용 (어떤 글을 원하시나요?)</label>
+        <textarea id="f-message" name="message" maxlength="1000" required placeholder="예: 맛집 위주로, 1박 2일 코스가 궁금해요"></textarea>
+      </div>
+      <!-- 자동 입력 프로그램(스팸) 걸러내기용 숨김 칸: 사람은 비워 둡니다 -->
+      <div class="hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+      <button type="submit" class="submit" id="submitBtn">신청하기</button>
+      <p class="form-msg" id="formMsg" role="status"></p>
+      <p class="privacy">입력하신 이메일은 신청 확인과 답변 안내에만 사용합니다.</p>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  // 에어테이블 자동화가 신청 내용을 받는 주소
+  var ENDPOINT = "https://hooks.airtable.com/workflows/v1/genericWebhook/appzxlyLP9qXVn5Hc/wflCH0kvuvPBdVaAg/wtrqmg0MCmNaXx4pB";
+
+  var modal = document.getElementById("requestModal");
+  var form = document.getElementById("requestForm");
+  var msg = document.getElementById("formMsg");
+  var btn = document.getElementById("submitBtn");
+  var lastFocus = null;
+
+  function openModal() {
+    lastFocus = document.activeElement;
+    modal.classList.add("open");
+    document.body.style.overflow = "hidden";
+    setTimeout(function () { document.getElementById("f-nickname").focus(); }, 0);
+  }
+  function closeModal() {
+    modal.classList.remove("open");
+    document.body.style.overflow = "";
+    if (lastFocus) lastFocus.focus();
+  }
+  function say(text, cls) { msg.textContent = text; msg.className = "form-msg " + (cls || ""); }
+
+  document.getElementById("openRequest").addEventListener("click", function () { say(""); openModal(); });
+  document.getElementById("closeRequest").addEventListener("click", closeModal);
+  modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && modal.classList.contains("open")) closeModal(); });
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = {
+      nickname: form.nickname.value.trim(),
+      email: form.email.value.trim(),
+      region: form.region.value.trim(),
+      message: form.message.value.trim()
+    };
+    if (form.website.value) { closeModal(); return; } // 숨김 칸이 채워졌으면 자동 입력으로 보고 무시
+    if (!d.nickname || !d.email || !d.region || !d.message) { say("모든 칸을 입력해 주세요.", "err"); return; }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { say("이메일 주소를 확인해 주세요.", "err"); return; }
+
+    btn.disabled = true;
+    say("보내는 중...");
+    // 에어테이블 주소는 브라우저 접근 허용(CORS) 설정이 없어, 사전 확인이 필요 없는
+    // 폼 방식 + no-cors로 보냅니다. 이 경우 브라우저는 응답 내용을 읽을 수 없어
+    // "요청을 보냈다"까지만 알 수 있습니다. (네트워크 오류는 catch에서 잡힘)
+    fetch(ENDPOINT, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body: new URLSearchParams(d).toString()
+    }).then(function () {
+      say("신청이 접수되었어요. 감사합니다!", "ok");
+      form.reset();
+      setTimeout(function () { closeModal(); btn.disabled = false; say(""); }, 1800);
+    }).catch(function () {
+      say("전송에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.", "err");
+      btn.disabled = false;
+    });
+  });
+})();
+</script>
+
+</body>
+</html>
